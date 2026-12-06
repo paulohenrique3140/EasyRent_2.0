@@ -20,7 +20,7 @@ function ClientManagement() {
   const [toastType, setToastType] = useState("success");
   const [isRegistering, setIsRegistering] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
 
   function showToast(message, type) {
     clearTimeout(toastTimer.current);
@@ -51,6 +51,7 @@ function ClientManagement() {
       cnh,
       isRideshareDriver,
     };
+    
     setIsRegistering(true);
     try {
       const response = await fetch("https://localhost:7156/api/clients", {
@@ -95,6 +96,8 @@ function ClientManagement() {
       if (response.ok) {
         const data = await response.json();
         setClients(data);
+      } else {
+        showToast("Failed to fetch clients.", "error");
       }
     } catch (error) {
       console.error("Error fetching clients:", error);
@@ -124,7 +127,7 @@ function ClientManagement() {
       } else if (response.status === 404) {
         setSearchError("Client not found");
       } else {
-        console.log("Error fetching client.");
+        showToast("Error fetching client.", "error");
       }
     } catch (error) {
       console.error("Error fetching client by ID:", error);
@@ -186,7 +189,7 @@ function ClientManagement() {
       return;
     }
 
-    setIsDeleting(true);
+    setIsDeactivating(true);
     try {
       const response = await fetch(
         `https://localhost:7156/api/clients/${client.id}/deactivate`,
@@ -209,7 +212,7 @@ function ClientManagement() {
       console.error("Error deactivating client: ", error);
       showToast("Failed to deactivate client.", "error");
     } finally {
-      setIsDeleting(false);
+      setIsDeactivating(false);
     }
   }
 
@@ -435,16 +438,16 @@ function ClientManagement() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" disabled={isUpdating}>
+              <button type="submit" disabled={isUpdating || isDeactivating}>
                 {isUpdating ? "Updating..." : "Update Client"}
               </button>
               <button
                 type="button"
                 className="delete-button"
                 onClick={deactivateClient}
-                disabled ={isDeleting}
+                disabled={isUpdating || isDeactivating}
               >
-                {isDeleting ? "Deleting..." : "Delete Client"}
+                {isDeactivating ? "Deactivating..." : "Deactivate Client"}
               </button>
             </div>
 

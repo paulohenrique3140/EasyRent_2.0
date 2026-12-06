@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 
 function VehicleManagement() {
   const [model, setModel] = useState("");
@@ -14,6 +14,32 @@ function VehicleManagement() {
   const [vehicleId, setVehicleId] = useState("");
   const [searchError, setSearchError] = useState("");
   const [updateValidationErrors, setUpdateValidationErrors] = useState([]);
+  const [showVehicles, setShowVehicles] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const toastTimer = useRef(null);
+  const [toastKey, setToastKey] = useState(0);
+  const [toastType, setToastType] = useState("success");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
+
+  function showToast(message, type) {
+    clearTimeout(toastTimer.current);
+
+    setToastMessage(message);
+    setToastType(type);
+    setToastKey((previous) => previous + 1);
+
+    toastTimer.current = setTimeout(() => {
+      setToastMessage("");
+    }, 4000);
+  }
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(toastTimer.current);
+    };
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -28,6 +54,7 @@ function VehicleManagement() {
       licensePlate,
     };
 
+    setIsRegistering(true);
     try {
       const response = await fetch("https://localhost:7156/api/vehicles", {
         method: "POST",
@@ -38,9 +65,12 @@ function VehicleManagement() {
       });
 
       if (response.ok) {
-        console.log("Vehicle registered successfully");
+        showToast("Vehicle registered successfully.", "success");
         setValidationErrors([]);
-        await getAllVehicles();
+
+        if (showVehicles) {
+          await getAllVehicles();
+        }
       } else if (response.status === 400) {
         const data = await response.json();
         const errors = Object.values(data.errors ?? {}).flat();
@@ -49,10 +79,13 @@ function VehicleManagement() {
         const message = await response.text();
         setValidationErrors([message]);
       } else {
-        console.log("Failed to register vehicle");
+        showToast("Failed to register vehicle.", "error");
       }
     } catch (error) {
       console.error("Request error:", error);
+      showToast("Failed to register vehicle.", "error");
+    } finally {
+      setIsRegistering(false);
     }
   }
 
@@ -63,16 +96,23 @@ function VehicleManagement() {
       if (response.ok) {
         const data = await response.json();
         setVehicles(data);
-        console.log(data);
+      } else {
+        showToast("Failed to fetch vehicles.", "error");
       }
     } catch (error) {
       console.error("Error fetching vehicles:", error);
+      showToast("Failed to fetch vehicles.", "error");
     }
   }
 
-  useEffect(() => {
-    getAllVehicles();
-  }, []);
+  async function handleToggleVehicles() {
+    if (showVehicles) {
+      setShowVehicles(false);
+    } else {
+      await getAllVehicles();
+      setShowVehicles(true);
+    }
+  }
 
   async function getVehicleById(id) {
     setVehicle(null);
@@ -84,14 +124,14 @@ function VehicleManagement() {
       if (response.ok) {
         const data = await response.json();
         setVehicle(data);
-        console.log(data);
       } else if (response.status === 404) {
         setSearchError("Vehicle not found");
       } else {
-        console.log("Error fetching vehicle.");
+        showToast("Error fetching vehicle.", "error");
       }
     } catch (error) {
       console.error("Error fetching vehicle by ID:", error);
+      showToast("Failed to fetch vehicle.", "error");
     }
   }
 
@@ -107,6 +147,7 @@ function VehicleManagement() {
       licensePlate: vehicle.licensePlate,
     };
 
+    setIsUpdating(true);
     try {
       const response = await fetch(
         `https://localhost:7156/api/vehicles/${vehicle.id}`,
@@ -120,9 +161,11 @@ function VehicleManagement() {
       );
 
       if (response.ok) {
-        console.log("Vehicle updated successfully");
+        showToast("Vehicle updated successfully.", "success");
         setUpdateValidationErrors([]);
-        await getAllVehicles();
+        if (showVehicles) {
+          await getAllVehicles();
+        }
       } else if (response.status === 400) {
         const data = await response.json();
 
@@ -133,10 +176,13 @@ function VehicleManagement() {
         const message = await response.text();
         setUpdateValidationErrors([message]);
       } else {
-        console.log("Failed to update vehicle");
+        showToast("Failed to update vehicle.", "error");
       }
     } catch (error) {
       console.error("Error updating vehicle:", error);
+      showToast("Failed to update vehicle.", "error");
+    } finally{
+      setIsUpdating(false);
     }
   }
 
@@ -144,6 +190,8 @@ function VehicleManagement() {
     if (!window.confirm("Are you sure you want to deactivate this vehicle?")) {
       return;
     }
+
+    setIsDeactivating(true);
     try {
       const response = await fetch(
         `https://localhost:7156/api/vehicles/${vehicle.id}/deactivate`,
@@ -153,14 +201,19 @@ function VehicleManagement() {
       );
 
       if (response.ok) {
-        console.log("Vehicle deactivated successfully");
+        showToast("Vehicle deactivated successfully.", "success");
         setVehicle(null);
-        await getAllVehicles();
+        if (showVehicles) {
+          await getAllVehicles();
+        }
       } else {
-        console.log("Failed to deactivate vehicle");
+        showToast("Failed to deactivate vehicle.", "error");
       }
     } catch (error) {
       console.error("Error deactivating vehicle: ", error);
+      showToast("Failed to deactivate vehicle.", "error");
+    } finally {
+      setIsDeactivating(false);
     }
   }
 
@@ -170,6 +223,17 @@ function VehicleManagement() {
         <h1>EasyRent 2.0</h1>
         <p>Vehicle Management</p>
       </header>
+
+      {toastMessage && (
+        <div
+          key={toastKey}
+          className={`toast ${toastType}-toast`}
+          role="status"
+        >
+          {toastMessage}
+        </div>
+      )}
+
       <section className="form-card">
         <h3>Register new vehicle</h3>
         <form onSubmit={handleSubmit} className="management-form">
@@ -259,7 +323,9 @@ function VehicleManagement() {
               onChange={(event) => setLicensePlate(event.target.value)}
             />
           </div>
-          <button type="submit">Register Vehicle</button>
+          <button type="submit" disabled={isRegistering}>
+            {isRegistering ? "Registering..." : "Register Vehicle"}
+          </button>
         </form>
       </section>
 
@@ -275,31 +341,39 @@ function VehicleManagement() {
       )}
 
       <section className="management-card">
-        <h2>Registered Vehicles</h2>
-        <div className="table-wrapper">
-          <table className="management-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Brand</th>
-                <th>Model</th>
-              </tr>
-            </thead>
-            <tbody>
-              {vehicles.map((vehicle) => (
-                <tr key={vehicle.id}>
-                  <td>{vehicle.id}</td>
-                  <td>{vehicle.brand}</td>
-                  <td>{vehicle.model}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <button type="button" onClick={handleToggleVehicles}>
+          {showVehicles ? "Hide Vehicles" : "Show Vehicles"}
+        </button>
+
+        {showVehicles && (
+          <div>
+            <h3>Registered Vehicles</h3>
+            <div className="table-wrapper">
+              <table className="management-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vehicles.map((vehicle) => (
+                    <tr key={vehicle.id}>
+                      <td>{vehicle.id}</td>
+                      <td>{vehicle.brand}</td>
+                      <td>{vehicle.model}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="search-card">
-        <h2>Get Vehicle by ID</h2>
+        <h3>Get Vehicle by ID</h3>
         <input
           type="number"
           placeholder="Enter vehicle ID"
@@ -410,15 +484,18 @@ function VehicleManagement() {
                 }
               />
             </div>
-            
+
             <div className="form-actions">
-              <button type="submit">Update Vehicle</button>
+              <button type="submit" disabled={isUpdating || isDeactivating}>
+                {isUpdating ? "Updating..." : "Update Vehicle"}
+              </button>
               <button
                 type="button"
                 className="delete-button"
                 onClick={deactivateVehicle}
+                disabled={isUpdating || isDeactivating}
               >
-                Deactivate Vehicle
+                {isDeactivating ? "Deactivating..." : "Deactivate Vehicle"}
               </button>
             </div>
 
