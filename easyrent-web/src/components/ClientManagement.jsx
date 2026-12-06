@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 
 function ClientManagement() {
   const [name, setName] = useState("");
@@ -13,6 +13,32 @@ function ClientManagement() {
   const [validationErrors, setValidationErrors] = useState([]);
   const [updateValidationErrors, setUpdateValidationErrors] = useState([]);
   const [searchError, setSearchError] = useState("");
+  const [showClients, setShowClients] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const toastTimer = useRef(null);
+  const [toastKey, setToastKey] = useState(0);
+  const [toastType, setToastType] = useState("success");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  function showToast(message, type) {
+    clearTimeout(toastTimer.current);
+
+    setToastMessage(message);
+    setToastType(type);
+    setToastKey((previous) => previous + 1);
+
+    toastTimer.current = setTimeout(() => {
+      setToastMessage("");
+    }, 4000);
+  }
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(toastTimer.current);
+    };
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -25,7 +51,7 @@ function ClientManagement() {
       cnh,
       isRideshareDriver,
     };
-
+    setIsRegistering(true);
     try {
       const response = await fetch("https://localhost:7156/api/clients", {
         method: "POST",
@@ -36,9 +62,12 @@ function ClientManagement() {
       });
 
       if (response.ok) {
-        console.log("Client registered successfully");
+        showToast("Client registered successfully.", "success");
         setValidationErrors([]);
-        await getAllClients();
+
+        if (showClients) {
+          await getAllClients();
+        }
       } else if (response.status === 400) {
         const data = await response.json();
 
@@ -49,10 +78,13 @@ function ClientManagement() {
         const message = await response.text();
         setValidationErrors([message]);
       } else {
-        console.log("Failed to register client");
+        showToast("Failed to register client.", "error");
       }
     } catch (error) {
       console.error("Request error:", error);
+      showToast("Failed to register client.", "error");
+    } finally {
+      setIsRegistering(false);
     }
   }
 
@@ -63,16 +95,21 @@ function ClientManagement() {
       if (response.ok) {
         const data = await response.json();
         setClients(data);
-        console.log(data);
       }
     } catch (error) {
       console.error("Error fetching clients:", error);
+      showToast("Failed to fetch clients.", "error");
     }
   }
 
-  useEffect(() => {
-    getAllClients();
-  }, []);
+  async function handleToggleClients() {
+    if (showClients) {
+      setShowClients(false);
+    } else {
+      await getAllClients();
+      setShowClients(true);
+    }
+  }
 
   async function getClientById(id) {
     setClient(null);
@@ -84,7 +121,6 @@ function ClientManagement() {
       if (response.ok) {
         const data = await response.json();
         setClient(data);
-        console.log(data);
       } else if (response.status === 404) {
         setSearchError("Client not found");
       } else {
@@ -92,6 +128,7 @@ function ClientManagement() {
       }
     } catch (error) {
       console.error("Error fetching client by ID:", error);
+      showToast("Failed to fetch client.", "error");
     }
   }
 
@@ -104,6 +141,7 @@ function ClientManagement() {
       isRideshareDriver: client.isRideshareDriver,
     };
 
+    setIsUpdating(true);
     try {
       const response = await fetch(
         `https://localhost:7156/api/clients/${client.id}`,
@@ -117,9 +155,12 @@ function ClientManagement() {
       );
 
       if (response.ok) {
-        console.log("Client updated successfully");
+        showToast("Client updated successfully.", "success");
         setUpdateValidationErrors([]);
-        await getAllClients();
+
+        if (showClients) {
+          await getAllClients();
+        }
       } else if (response.status === 400) {
         const data = await response.json();
 
@@ -130,10 +171,13 @@ function ClientManagement() {
         const message = await response.text();
         setUpdateValidationErrors([message]);
       } else {
-        console.log("Failed to update client");
+        showToast("Failed to update client.", "error");
       }
     } catch (error) {
       console.error("Error updating client:", error);
+      showToast("Failed to update client.", "error");
+    } finally {
+      setIsUpdating(false);
     }
   }
 
@@ -141,6 +185,8 @@ function ClientManagement() {
     if (!window.confirm("Are you sure you want to deactivate this client?")) {
       return;
     }
+
+    setIsDeleting(true);
     try {
       const response = await fetch(
         `https://localhost:7156/api/clients/${client.id}/deactivate`,
@@ -150,14 +196,20 @@ function ClientManagement() {
       );
 
       if (response.ok) {
-        console.log("Client deactivated successfully");
+        showToast("Client deactivated successfully.", "success");
         setClient(null);
-        await getAllClients();
+
+        if (showClients) {
+          await getAllClients();
+        }
       } else {
-        console.log("Failed to deactivate client");
+        showToast("Failed to deactivate client.", "error");
       }
     } catch (error) {
       console.error("Error deactivating client: ", error);
+      showToast("Failed to deactivate client.", "error");
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -167,7 +219,17 @@ function ClientManagement() {
         <h1>EasyRent 2.0</h1>
         <p>Client management</p>
       </header>
-      
+
+      {toastMessage && (
+        <div
+          key={toastKey}
+          className={`toast ${toastType}-toast`}
+          role="status"
+        >
+          {toastMessage}
+        </div>
+      )}
+
       <section className="form-card">
         <h3>Register new client</h3>
         <form onSubmit={handleSubmit} className="management-form">
@@ -235,7 +297,9 @@ function ClientManagement() {
               onChange={(event) => setIsRideshareDriver(event.target.checked)}
             />
           </div>
-          <button type="submit">Register Client</button>
+          <button type="submit" disabled={isRegistering}>
+            {isRegistering ? "Registering..." : "Register Client"}
+          </button>
         </form>
       </section>
 
@@ -251,31 +315,39 @@ function ClientManagement() {
       )}
 
       <section className="management-card">
-        <h2>Registered Clients</h2>
-        <div className="table-wrapper">
-          <table className="management-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {clients.map((client) => (
-                <tr key={client.id}>
-                  <td>{client.id}</td>
-                  <td>{client.name}</td>
-                  <td>{client.email}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <button type="button" onClick={handleToggleClients}>
+          {showClients ? "Hide Clients" : "Show Clients"}
+        </button>
+
+        {showClients && (
+          <div>
+            <h3>Registered Clients</h3>
+            <div className="table-wrapper">
+              <table className="management-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {clients.map((client) => (
+                    <tr key={client.id}>
+                      <td>{client.id}</td>
+                      <td>{client.name}</td>
+                      <td>{client.email}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="search-card">
-        <h2>Get Client by ID</h2>
+        <h3>Get Client by ID</h3>
         <input
           type="number"
           placeholder="Enter client ID"
@@ -362,14 +434,20 @@ function ClientManagement() {
               />
             </div>
 
-            <button type="submit">Update Client</button>
-            <button
-              type="button"
-              className="delete-button"
-              onClick={deactivateClient}
-            >
-              Deactivate Client
-            </button>
+            <div className="form-actions">
+              <button type="submit" disabled={isUpdating}>
+                {isUpdating ? "Updating..." : "Update Client"}
+              </button>
+              <button
+                type="button"
+                className="delete-button"
+                onClick={deactivateClient}
+                disabled ={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete Client"}
+              </button>
+            </div>
+
             {updateValidationErrors.length > 0 && (
               <div className="validation-alert">
                 <h4>Update Validation Errors:</h4>

@@ -40,16 +40,8 @@
   gap: 8px;
 }
 
-.management-form input:not([type="checkbox"]){
+.management-form button, .management-card button {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #d1d9e6;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.management-form button {
-  grid-column: span 2;
   background-color: #2563eb;
   color: white;
   padding: 12px 20px;
@@ -60,7 +52,11 @@
   cursor: pointer;
 }
 
-.management-form button:hover {
+.management-form button {
+  grid-column: span 2;
+}
+
+.management-form button:hover, .management-card button:hover {
   background-color: #1d4ed8;
 }
 
@@ -87,6 +83,7 @@
   margin-top: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
+
 
 .management-table {
   width: 100%;
@@ -224,7 +221,7 @@
   }
 
   .form-card,
-  .clients-card,
+  .management-card,
   .search-card {
     padding: 20px;
   }
@@ -243,15 +240,6 @@
   font-size: 14px;
   font-weight: 500;
   margin-top: 12px;
-}
-
-.validation-alert {
-  background-color: #fef2f2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  padding: 16px;
-  margin-top: 20px;
 }
 
 .management-form input:not([type="checkbox"]),
@@ -277,4 +265,47 @@
 .form-actions button {
   flex: 1;
   margin: 0;
+}
+
+.toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  border-radius: 8px;
+  padding: 16px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+  animation: toastAnimation 4s ease;
+}
+
+.success-toast {
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.error-toast {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;  
+}
+
+@keyframes toastAnimation {
+  0%, 100% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  7.5%, 92.5% {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.management-form button:disabled,
+.search-card .form-actions button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
 }
