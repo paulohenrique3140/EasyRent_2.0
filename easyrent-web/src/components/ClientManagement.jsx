@@ -218,7 +218,7 @@ function ClientManagement() {
 
   return (
     <>
-      <h2>Client management</h2>
+      <h2>Client Management</h2>
       {toastMessage && (
         <div
           key={toastKey}

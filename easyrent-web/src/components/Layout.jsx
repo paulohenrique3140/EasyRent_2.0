@@ -1,15 +1,17 @@
-import { Link, Outlet } from "react-router";
+import { NavLink, Outlet } from "react-router";
+import { CarFront } from "lucide-react";
 
 function Layout() {
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1>EasyRent 2.0</h1>
+        
+        <h1><CarFront size={28} />EasyRent 2.0</h1>
 
         <nav>
-          <Link to="/">Home</Link>
-          <Link to="/clients">Clients</Link>
-          <Link to="/vehicles">Vehicles</Link>
+          <NavLink end to="/">Home</NavLink>
+          <NavLink to="/clients">Clients</NavLink>
+          <NavLink to="/vehicles">Vehicles</NavLink>
         </nav>
       </header>
 
