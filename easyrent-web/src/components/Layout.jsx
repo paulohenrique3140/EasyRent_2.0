@@ -19,7 +19,7 @@ function Layout() {
         <Outlet />
       </main>
 
-      <footer>
+      <footer className="app-footer">
         <p>EasyRent 2.0 — Vehicle Rental Management System</p>
       </footer>
     </div>

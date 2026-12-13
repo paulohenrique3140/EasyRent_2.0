@@ -342,3 +342,106 @@
 .home-card.disabled{
   grid-column: 1 / -1;
 }
+
+/* ===== Home: introdução ===== */
+.home-intro {
+  margin: 32px 0 24px;
+}
+
+.home-intro h2 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 600;
+}
+
+.home-intro p {
+  margin: 4px 0 0;
+  color: #64748b;
+}
+
+/* ===== Home: cards ===== */
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: white;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* ícone (o SVG do lucide) azul nos cards ativos */
+.home-card svg {
+  color: #2563eb;
+}
+
+.home-card h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.home-card p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* link com cara de botão */
+.card-button {
+  display: block;
+  text-align: center;
+  background-color: #2563eb;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.card-button:hover {
+  background-color: #1d4ed8;
+}
+
+/* ===== Card "Coming soon" ===== */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-card.disabled svg,
+.home-card.disabled h3 {
+  color: #64748b;
+}
+
+.badge {
+  background-color: #f1f5f9;
+  color: #17263d;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ===== Rodapé ===== */
+.app-footer {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ===== Celular: um card por linha ===== */
+@media (max-width: 768px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+}

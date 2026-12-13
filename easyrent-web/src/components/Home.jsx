@@ -4,8 +4,10 @@ import FeatureCard from "./FeatureCard";
 function Home() {
   return (
     <>
-      <h2>Welcome to EasyRent</h2>
-      <p>Your vehicle rental management system.</p>
+      <section className="home-intro">
+        <h2>Welcome to EasyRent</h2>
+        <p>Your vehicle rental management system.</p>
+      </section>
 
       <div className="home-grid">
         <FeatureCard
