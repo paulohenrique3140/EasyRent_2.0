@@ -1,5 +1,5 @@
-import { Link } from "react-router";
 import { CarFront, Users, CalendarDays } from "lucide-react";
+import FeatureCard from "./FeatureCard";
 
 function Home() {
   return (
@@ -8,32 +8,28 @@ function Home() {
       <p>Your vehicle rental management system.</p>
 
       <div className="home-grid">
-        <article className="home-card">
-          <Users size={28} />
-          <h3>Client Management</h3>
-          <p>Register, search and manage your clients.</p>
-          <Link to="/clients" className="card-button">
-            Manage Clients
-          </Link>
-        </article>
+        <FeatureCard
+          icon={Users}
+          title="Client Management"
+          description="Register, search and manage your clients."
+          to="/clients"
+          buttonLabel="Manage Clients"
+        />
 
-        <article className="home-card">
-          <CarFront size={28} />
-          <h3>Vehicle Management</h3>
-          <p>Register and manage your vehicle fleet.</p>
-          <Link to="/vehicles" className="card-button">
-            Manage Vehicles
-          </Link>
-        </article>
+        <FeatureCard
+          icon={CarFront}
+          title="Vehicle Management"
+          description="Register and manage your vehicle fleet."
+          to="/vehicles"
+          buttonLabel="Manage Vehicles"
+        />
 
-        <article className="home-card disabled">
-          <h3>
-            <CalendarDays size={28} />
-            Rental Management
-          </h3>
-          <p>Manage vehicle rentals and reservations</p>
-          <span className="badge">Coming soon</span>
-        </article>
+        <FeatureCard
+          comingSoon
+          icon={CalendarDays}
+          title="Rental Management"
+          description="Manage vehicle rentals and reservations."
+        />
       </div>
     </>
   );
