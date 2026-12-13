@@ -181,7 +181,7 @@ function VehicleManagement() {
     } catch (error) {
       console.error("Error updating vehicle:", error);
       showToast("Failed to update vehicle.", "error");
-    } finally{
+    } finally {
       setIsUpdating(false);
     }
   }
@@ -218,11 +218,8 @@ function VehicleManagement() {
   }
 
   return (
-    <div className="app-container">
-      <header className="app-header">
-        <h1>EasyRent 2.0</h1>
-        <p>Vehicle Management</p>
-      </header>
+    <>
+      <h2>Vehicle Management</h2>
 
       {toastMessage && (
         <div
@@ -512,7 +509,7 @@ function VehicleManagement() {
           </form>
         )}
       </div>
-    </div>
+    </>
   );
 }
 

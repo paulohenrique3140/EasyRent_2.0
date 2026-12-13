@@ -51,7 +51,7 @@ function ClientManagement() {
       cnh,
       isRideshareDriver,
     };
-    
+
     setIsRegistering(true);
     try {
       const response = await fetch("https://localhost:7156/api/clients", {
@@ -217,12 +217,8 @@ function ClientManagement() {
   }
 
   return (
-    <div className="app-container">
-      <header className="app-header">
-        <h1>EasyRent 2.0</h1>
-        <p>Client management</p>
-      </header>
-
+    <>
+      <h2>Client management</h2>
       {toastMessage && (
         <div
           key={toastKey}
@@ -464,7 +460,7 @@ function ClientManagement() {
           </form>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
