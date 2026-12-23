@@ -37,6 +37,7 @@ New features will be introduced progressively as the application evolves.
 | ----------------- | ---------------------------------------------------- |
 | Backend           | C#, .NET 10, ASP.NET Core Web API                    |
 | Frontend          | React, JavaScript, JSX, CSS                          |
+| Icons             | lucide-react                                         |
 | Frontend routing  | React Router                                         |
 | Frontend tooling  | Vite, npm                                            |
 | Database          | Microsoft SQL Server                                 |
@@ -74,8 +75,10 @@ EasyRent_2.0/
 │   ├── public/
 │   └── src/
 │       ├── components/
-│       │   ├── Home.jsx
 │       │   ├── ClientManagement.jsx
+│       │   ├── FeatureCard.jsx
+│       │   ├── Home.jsx
+│       │   ├── Layout.jsx
 │       │   └── VehicleManagement.jsx
 │       ├── App.jsx
 │       ├── App.css
@@ -212,7 +215,10 @@ License plate validation currently supports the traditional Brazilian format (AA
 
 ### User Interface
 
-- Home page.
+- Home page with feature cards for each module.
+- Shared layout with header navigation and footer.
+- Toast notifications for success and error feedback.
+- Buttons disabled while requests are in progress.
 - Navigation between application modules.
 - Client and vehicle registration forms.
 - Registered clients and vehicles tables.

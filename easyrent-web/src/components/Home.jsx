@@ -1,17 +1,39 @@
-import { Link } from "react-router";
+import { CarFront, Users, CalendarDays } from "lucide-react";
+import FeatureCard from "./FeatureCard";
 
 function Home() {
   return (
-    <main>
-      <h1>EasyRent 2.0</h1>
-      <p>Welcome to our vehicle rental management system!</p>
+    <>
+      <section className="home-intro">
+        <h2>Welcome to EasyRent</h2>
+        <p>Your vehicle rental management system.</p>
+      </section>
 
-      <nav>
-        <Link to="/clients">Client Management</Link>
-        <br />
-        <Link to="/vehicles">Vehicle Management</Link>
-      </nav>
-    </main>
+      <div className="home-grid">
+        <FeatureCard
+          icon={Users}
+          title="Client Management"
+          description="Register, search and manage your clients."
+          to="/clients"
+          buttonLabel="Manage Clients"
+        />
+
+        <FeatureCard
+          icon={CarFront}
+          title="Vehicle Management"
+          description="Register and manage your vehicle fleet."
+          to="/vehicles"
+          buttonLabel="Manage Vehicles"
+        />
+
+        <FeatureCard
+          comingSoon
+          icon={CalendarDays}
+          title="Rental Management"
+          description="Manage vehicle rentals and reservations."
+        />
+      </div>
+    </>
   );
 }
 
