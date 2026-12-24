@@ -139,5 +139,18 @@ public class ClientRepository
         command.Parameters.AddWithValue("@Id", id);
         return command.ExecuteNonQuery() > 0;
     }
+
+    public int CountActiveClients()
+    {
+        using SqlConnection connection = new SqlConnection(connectionString);
+        connection.Open();
+
+        string query = @"SELECT COUNT(*) FROM Client WHERE IsActive = 1";
+
+        using SqlCommand command = new SqlCommand(query, connection);
+        int quantity = Convert.ToInt32(command.ExecuteScalar());
+        
+        return quantity;
+    }
 }
 
