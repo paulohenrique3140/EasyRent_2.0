@@ -47,7 +47,7 @@ public class VehicleRepository
         List<Vehicle> vehicles = new List<Vehicle>();
 
         string query = @"SELECT Id, Model, Brand, CarBody, Color, CarYear, DailyRate, LicensePlate, IsAvailable, IsActive
-                        FROM Vehicle";
+                        FROM Vehicle WHERE IsActive = 1";
 
         using SqlCommand command = new SqlCommand(query, connection);
         using SqlDataReader reader = command.ExecuteReader();
