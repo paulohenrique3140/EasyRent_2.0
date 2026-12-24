@@ -42,7 +42,7 @@ public class ClientRepository
         List<Client> clients = new List<Client>();
 
         string query = @"SELECT Id, Name, Email, Phone, CPF, CNH, IsRideshareDriver, IsActive
-                         FROM Client";
+                         FROM Client WHERE IsActive = 1";
         using SqlCommand command = new SqlCommand(query, connection);
         using SqlDataReader reader = command.ExecuteReader();
         while (reader.Read())
