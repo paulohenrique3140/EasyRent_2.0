@@ -56,7 +56,7 @@ function VehicleManagement() {
 
     setIsRegistering(true);
     try {
-      const response = await fetch("https://localhost:7156/api/vehicles", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -91,7 +91,7 @@ function VehicleManagement() {
 
   async function getAllVehicles() {
     try {
-      const response = await fetch("https://localhost:7156/api/vehicles");
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles`);
 
       if (response.ok) {
         const data = await response.json();
@@ -119,7 +119,7 @@ function VehicleManagement() {
     setSearchError("");
     setUpdateValidationErrors([]);
     try {
-      const response = await fetch(`https://localhost:7156/api/Vehicles/${id}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles/${id}`);
 
       if (response.ok) {
         const data = await response.json();
@@ -150,7 +150,7 @@ function VehicleManagement() {
     setIsUpdating(true);
     try {
       const response = await fetch(
-        `https://localhost:7156/api/vehicles/${vehicle.id}`,
+        `${import.meta.env.VITE_API_URL}/api/vehicles/${vehicle.id}`,
         {
           method: "PUT",
           headers: {
@@ -194,7 +194,7 @@ function VehicleManagement() {
     setIsDeactivating(true);
     try {
       const response = await fetch(
-        `https://localhost:7156/api/vehicles/${vehicle.id}/deactivate`,
+        `${import.meta.env.VITE_API_URL}/api/vehicles/${vehicle.id}/deactivate`,
         {
           method: "PATCH",
         },
