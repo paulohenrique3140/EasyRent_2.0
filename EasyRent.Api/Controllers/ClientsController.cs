@@ -49,9 +49,11 @@ public class ClientsController : ControllerBase
         [FromQuery]
         [Range(1, 100, ErrorMessage = "Page size must be between 1 and 100")] int pageSize = 10)
     {
+        
         List<Client> clients = _clientRepository.GetAllClients(page, pageSize);
         List<ClientResponseDto> responses = new List<ClientResponseDto>();
-
+        int quantity = _clientRepository.CountActiveClients();
+        
         foreach (Client c in clients)
         {
             ClientResponseDto clientDto = new ClientResponseDto
@@ -66,8 +68,16 @@ public class ClientsController : ControllerBase
                 IsActive = c.IsActive
             };
             responses.Add(clientDto);
-        }        
-        return Ok(responses);
+        }
+        
+        PagedClientResponseDto pagedClientResponseDto = new PagedClientResponseDto();
+        pagedClientResponseDto.Items = responses;
+        pagedClientResponseDto.Page = page;
+        pagedClientResponseDto.PageSize = pageSize;
+        pagedClientResponseDto.TotalItems = quantity;
+
+
+        return Ok(pagedClientResponseDto);
     }
 
     [HttpGet("{id}")]
