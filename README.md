@@ -338,17 +338,11 @@ cd EasyRent_2.0
 
 ### 2. Configure the Database
 
-Create a local SQL Server database named `EASY_RENT_2`.
-
-Prepare the `Client` and `Vehicle` tables according to the current entities and database constraints.
-
-Both tables require an identity primary key and an `IsActive` BIT column with a default value of 1.
+Execute the `database/schema.sql` script in SSMS to create the `EASY_RENT_2` database and its tables.
 
 Configure the `ConnectionStrings:EasyRent` setting to match your local SQL Server instance.
 
 Database credentials should not be committed to version control.
-
-The repository does not currently include a database initialization or migration script, so the database schema must be prepared separately.
 
 ### 3. Run the Backend
 
@@ -437,6 +431,7 @@ The main goal is not only to deliver working features, but also to develop the a
 - [x] Vehicle management frontend.
 - [x] Logical deactivation of clients and vehicles.
 - [x] API validation and basic error handling.
+- [x] Database initialization scripts.
 
 ### Upcoming Milestones
 
@@ -451,7 +446,6 @@ The main goal is not only to deliver working features, but also to develop the a
 - [ ] Record reactivation.
 - [ ] Authentication and authorization.
 - [ ] Automated unit and integration tests.
-- [ ] Database initialization scripts.
 - [ ] Improved error handling.
 - [ ] Improved configuration management.
 - [ ] Application deployment.
