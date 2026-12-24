@@ -3,6 +3,7 @@ using EasyRent.Domain.Entities;
 using EasyRent.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
 
 namespace EasyRent.Api.Controllers;
 
@@ -41,9 +42,14 @@ public class ClientsController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAllClients()
+    public IActionResult GetAllClients(
+        [FromQuery]
+        [Range(1, 100000, ErrorMessage = "Page must be between 1 and 100000")] int page = 1, 
+        
+        [FromQuery]
+        [Range(1, 100, ErrorMessage = "Page size must be between 1 and 100")] int pageSize = 10)
     {
-        List<Client> clients = _clientRepository.GetAllClients();
+        List<Client> clients = _clientRepository.GetAllClients(page, pageSize);
         List<ClientResponseDto> responses = new List<ClientResponseDto>();
 
         foreach (Client c in clients)
