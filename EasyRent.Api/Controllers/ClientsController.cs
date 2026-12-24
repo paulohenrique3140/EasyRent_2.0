@@ -1,4 +1,4 @@
-﻿using EasyRent.Api.DTOs;
+﻿using EasyRent.Api.DTOs.ClientDTOs;
 using EasyRent.Domain.Entities;
 using EasyRent.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
