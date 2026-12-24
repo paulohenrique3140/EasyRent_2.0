@@ -54,7 +54,7 @@ function ClientManagement() {
 
     setIsRegistering(true);
     try {
-      const response = await fetch("https://localhost:7156/api/clients", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -91,7 +91,7 @@ function ClientManagement() {
 
   async function getAllClients() {
     try {
-      const response = await fetch("https://localhost:7156/api/clients");
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients`);
 
       if (response.ok) {
         const data = await response.json();
@@ -119,8 +119,8 @@ function ClientManagement() {
     setSearchError("");
     setUpdateValidationErrors([]);
     try {
-      const response = await fetch(`https://localhost:7156/api/clients/${id}`);
-
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients/${id}`);
+      
       if (response.ok) {
         const data = await response.json();
         setClient(data);
@@ -147,7 +147,7 @@ function ClientManagement() {
     setIsUpdating(true);
     try {
       const response = await fetch(
-        `https://localhost:7156/api/clients/${client.id}`,
+        `${import.meta.env.VITE_API_URL}/api/clients/${client.id}`,
         {
           method: "PUT",
           headers: {
@@ -192,7 +192,7 @@ function ClientManagement() {
     setIsDeactivating(true);
     try {
       const response = await fetch(
-        `https://localhost:7156/api/clients/${client.id}/deactivate`,
+        `${import.meta.env.VITE_API_URL}/api/clients/${client.id}/deactivate`,
         {
           method: "PATCH",
         },

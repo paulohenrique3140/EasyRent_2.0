@@ -386,9 +386,11 @@ Available frontend routes:
 | `/clients`  | Client management  |
 | `/vehicles` | Vehicle management |
 
-The frontend currently uses local API URLs configured directly in `ClientManagement.jsx` and `VehicleManagement.jsx`.
+The frontend currently uses local API URLs configured directly in `.env.development`.
 
-If the backend runs on a different port, update the corresponding URLs. If the frontend origin changes, update the API's CORS configuration accordingly.
+If the port changes, update the address directly in the `.env.development / VITE_API_URL` file and restart the development server.
+
+If the frontend origin changes, update the API's CORS configuration accordingly.
 
 ## Development Approach
 
