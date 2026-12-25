@@ -375,8 +375,8 @@ function VehicleManagement() {
                     <th>ID</th>
                     <th>Brand</th>
                     <th>Model</th>
-                    <th>CarBody</th>
-                    <th>Dailyrate</th>
+                    <th>Car Body</th>
+                    <th>Daily Rate</th>
                     <th>Availability</th>
                   </tr>
                 </thead>
