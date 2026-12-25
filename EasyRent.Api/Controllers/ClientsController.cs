@@ -76,7 +76,6 @@ public class ClientsController : ControllerBase
         pagedClientResponseDto.PageSize = pageSize;
         pagedClientResponseDto.TotalItems = quantity;
 
-
         return Ok(pagedClientResponseDto);
     }
 
