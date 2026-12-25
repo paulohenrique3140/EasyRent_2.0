@@ -1,5 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 
+const carBodyNames = {
+  1: "Hatchback",
+  2: "Sedan",
+  3: "SUV",
+  4: "Pickup",
+  5: "Minivan",
+};
+
 function VehicleManagement() {
   const [model, setModel] = useState("");
   const [brand, setBrand] = useState("");
@@ -9,6 +17,9 @@ function VehicleManagement() {
   const [dailyRate, setDailyRate] = useState("");
   const [licensePlate, setLicensePlate] = useState("");
   const [vehicles, setVehicles] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const totalPages = Math.ceil(totalItems / 10);
   const [validationErrors, setValidationErrors] = useState([]);
   const [vehicle, setVehicle] = useState(null);
   const [vehicleId, setVehicleId] = useState("");
@@ -56,13 +67,16 @@ function VehicleManagement() {
 
     setIsRegistering(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/vehicles`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(vehicle),
         },
-        body: JSON.stringify(vehicle),
-      });
+      );
 
       if (response.ok) {
         showToast("Vehicle registered successfully.", "success");
@@ -89,13 +103,17 @@ function VehicleManagement() {
     }
   }
 
-  async function getAllVehicles() {
+  async function getAllVehicles(pageToLoad = 1) {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles`);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/vehicles?page=${pageToLoad}&pageSize=10`,
+      );
 
       if (response.ok) {
         const data = await response.json();
-        setVehicles(data);
+        setVehicles(data.items);
+        setPage(data.page);
+        setTotalItems(data.totalItems);
       } else {
         showToast("Failed to fetch vehicles.", "error");
       }
@@ -119,7 +137,9 @@ function VehicleManagement() {
     setSearchError("");
     setUpdateValidationErrors([]);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/vehicles/${id}`);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/vehicles/${id}`,
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -345,6 +365,9 @@ function VehicleManagement() {
         {showVehicles && (
           <div>
             <h3>Registered Vehicles</h3>
+            <p>
+              Page {page} of {totalPages} - {totalItems} vehicles in total
+            </p>
             <div className="table-wrapper">
               <table className="management-table">
                 <thead>
@@ -352,6 +375,9 @@ function VehicleManagement() {
                     <th>ID</th>
                     <th>Brand</th>
                     <th>Model</th>
+                    <th>CarBody</th>
+                    <th>Dailyrate</th>
+                    <th>Availability</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -360,10 +386,29 @@ function VehicleManagement() {
                       <td>{vehicle.id}</td>
                       <td>{vehicle.brand}</td>
                       <td>{vehicle.model}</td>
+                      <td>{carBodyNames[vehicle.carBody]}</td>
+                      <td>$ {vehicle.dailyRate.toFixed(2)}</td>
+                      <td>{vehicle.isAvailable ? "Available" : "Unavailable"}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="pagination">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => getAllVehicles(page - 1)}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => getAllVehicles(page + 1)}
+              >
+                Next
+              </button>
             </div>
           </div>
         )}
