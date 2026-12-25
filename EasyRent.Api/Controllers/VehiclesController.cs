@@ -1,8 +1,9 @@
-﻿using EasyRent.Api.DTOs;
+﻿using EasyRent.Api.DTOs.VehicleDTOs;
 using EasyRent.Domain.Entities;
 using EasyRent.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.ComponentModel.DataAnnotations;
 
 namespace EasyRent.Api.Controllers;
 
@@ -41,10 +42,16 @@ public class VehiclesController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAllVehicles()
+    public IActionResult GetAllVehicles(
+        [FromQuery]
+        [Range(1, 100000, ErrorMessage = "Page must be between 1 and 100000")] int page = 1,
+
+        [FromQuery]
+        [Range(1, 100, ErrorMessage = "Page size must be between 1 and 100")] int pageSize = 10)
     {
-        List<Vehicle> vehicles = _vehicleRepository.GetAllVehicles();
+        List<Vehicle> vehicles = _vehicleRepository.GetAllVehicles(page, pageSize);
         List<VehicleResponseDto> responses = new List<VehicleResponseDto>();
+        int quantity = _vehicleRepository.CountActiveVehicles();
 
         foreach (Vehicle v in vehicles)
         {
@@ -63,7 +70,14 @@ public class VehiclesController : ControllerBase
             };
             responses.Add(vehicleDto);
         }
-        return Ok(responses);
+
+        PagedVehicleResponseDto pagedVehicleResponseDto = new PagedVehicleResponseDto();
+        pagedVehicleResponseDto.Items = responses;
+        pagedVehicleResponseDto.Page = page;
+        pagedVehicleResponseDto.PageSize = pageSize;
+        pagedVehicleResponseDto.TotalItems = quantity;
+
+        return Ok(pagedVehicleResponseDto);
     }
 
     [HttpGet("{id}")]
