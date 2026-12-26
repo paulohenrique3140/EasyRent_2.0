@@ -27,3 +27,20 @@ CREATE TABLE Vehicle (
 	IsAvailable BIT NOT NULL Default 1,
 	IsActive BIT NOT NULL Default 1
 );
+
+CREATE TABLE Rental (
+	Id INT IDENTITY PRIMARY KEY,
+	ClientId INT NOT NULL,
+	VehicleId INT NOT NULL,
+	Locator VARCHAR(10) NOT NULL UNIQUE,
+	PickupAt DATETIME2 NOT NULL,
+	ExpectedReturnAt DATETIME2 NOT NULL,
+	ActualReturnAt DATETIME2,
+	DailyRate DECIMAL(10, 2) NOT NULL,
+	InsuranceType INT NOT NULL,
+	InsuranceDailyRate DECIMAL(10, 2) NOT NULL,
+	TotalAmount DECIMAL(10, 2) NOT NULL,
+	Status INT NOT NULL,
+	CONSTRAINT FK_Rental_Client FOREIGN KEY (ClientId) REFERENCES Client(Id),
+	CONSTRAINT FK_Rental_Vehicle FOREIGN KEY (VehicleId) REFERENCES Vehicle(Id)	
+);
