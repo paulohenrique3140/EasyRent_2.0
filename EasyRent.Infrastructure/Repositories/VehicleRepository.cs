@@ -169,4 +169,51 @@ public class VehicleRepository
 
         return quantity;
     }
+
+    public List<Vehicle> GetAvailableVehicles(DateTime pickupAt, DateTime returnAt)
+    {
+        using SqlConnection connection = new SqlConnection(connectionString);
+        connection.Open();
+        List<Vehicle> vehicles = new List<Vehicle>();
+
+        string query = @"SELECT v.Id, v.Model, v.Brand, v.CarBody, v.Color, v.CarYear,
+                        v.DailyRate, v.LicensePlate, v.IsAvailable, v.IsActive
+                       FROM Vehicle v
+                       WHERE v.IsActive = 1 AND v.IsAvailable = 1
+                       AND NOT EXISTS (
+                       SELECT 1
+                       FROM Rental r
+                       WHERE r.VehicleId = v.Id
+                         AND @PickupAt < DATEADD(HOUR, 2, r.ExpectedReturnAt)
+                         AND @ReturnAt > DATEADD(HOUR, -2, r.PickupAt)
+                         AND r.Status IN (1, 2)
+                   )
+                 ORDER BY v.Id";
+
+        using SqlCommand command = new SqlCommand(query, connection);
+        command.Parameters.AddWithValue("@PickupAt", pickupAt);
+        command.Parameters.AddWithValue("@ReturnAt", returnAt);
+
+        using SqlDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            Vehicle vehicle = new Vehicle(
+            reader.GetString(reader.GetOrdinal("Model")),
+            reader.GetString(reader.GetOrdinal("Brand")),
+            (CarBody)Convert.ToInt32(reader["CarBody"]),
+            reader.GetString(reader.GetOrdinal("Color")),
+            Convert.ToInt32(reader["CarYear"]),
+            Convert.ToDecimal(reader["DailyRate"]),
+            reader.GetString(reader.GetOrdinal("LicensePlate")));
+            vehicle.SetId(Convert.ToInt32(reader["Id"]));
+            vehicle.UpdateAvailability(Convert.ToBoolean(reader["IsAvailable"]));
+            bool isActive = Convert.ToBoolean(reader["IsActive"]);
+            if (!isActive)
+            {
+                vehicle.Deactivate();
+            }
+            vehicles.Add(vehicle);
+        }
+        return vehicles;
+    }
 }
