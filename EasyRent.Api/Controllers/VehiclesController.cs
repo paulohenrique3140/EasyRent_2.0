@@ -151,6 +151,16 @@ public class VehiclesController : ControllerBase
         [FromQuery] DateTime pickupAt,
         [FromQuery] DateTime returnAt)
     {
+        if (returnAt <= pickupAt)
+        {
+            return BadRequest("Return date must be after pickup date.");
+        }
+
+        if (pickupAt <= DateTime.Now)
+        {
+            return BadRequest("The pickup date cannot be in the past.");
+        }
+
         List<Vehicle> vehicles = _vehicleRepository.GetAvailableVehicles(pickupAt, returnAt);
         List<VehicleResponseDto> responses = new List<VehicleResponseDto>();
         
