@@ -445,3 +445,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+.management-card button:disabled {
+  background-color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagination button {
+  width: 120px;
+}

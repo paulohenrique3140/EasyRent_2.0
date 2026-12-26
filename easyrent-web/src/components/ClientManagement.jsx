@@ -8,6 +8,9 @@ function ClientManagement() {
   const [cnh, setCnh] = useState("");
   const [isRideshareDriver, setIsRideshareDriver] = useState(false);
   const [clients, setClients] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const totalPages = Math.ceil(totalItems / 10);
   const [client, setClient] = useState(null);
   const [clientId, setClientId] = useState("");
   const [validationErrors, setValidationErrors] = useState([]);
@@ -54,13 +57,16 @@ function ClientManagement() {
 
     setIsRegistering(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/clients`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(client),
         },
-        body: JSON.stringify(client),
-      });
+      );
 
       if (response.ok) {
         showToast("Client registered successfully.", "success");
@@ -89,13 +95,17 @@ function ClientManagement() {
     }
   }
 
-  async function getAllClients() {
+  async function getAllClients(pageToLoad = 1) {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients`);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/clients?page=${pageToLoad}&pageSize=10`,
+      );
 
       if (response.ok) {
         const data = await response.json();
-        setClients(data);
+        setClients(data.items);
+        setPage(data.page);
+        setTotalItems(data.totalItems);
       } else {
         showToast("Failed to fetch clients.", "error");
       }
@@ -119,8 +129,10 @@ function ClientManagement() {
     setSearchError("");
     setUpdateValidationErrors([]);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/clients/${id}`);
-      
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/clients/${id}`,
+      );
+
       if (response.ok) {
         const data = await response.json();
         setClient(data);
@@ -321,6 +333,9 @@ function ClientManagement() {
         {showClients && (
           <div>
             <h3>Registered Clients</h3>
+            <p>
+              Page {page} of {totalPages} - {totalItems} clients in total
+            </p>
             <div className="table-wrapper">
               <table className="management-table">
                 <thead>
@@ -328,6 +343,7 @@ function ClientManagement() {
                     <th>ID</th>
                     <th>Name</th>
                     <th>Email</th>
+                    <th>Phone</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -336,10 +352,27 @@ function ClientManagement() {
                       <td>{client.id}</td>
                       <td>{client.name}</td>
                       <td>{client.email}</td>
+                      <td>{client.phone}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="pagination">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => getAllClients(page - 1)}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => getAllClients(page + 1)}
+              >
+                Next
+              </button>
             </div>
           </div>
         )}

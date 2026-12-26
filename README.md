@@ -235,25 +235,25 @@ License plate validation currently supports the traditional Brazilian format (AA
 
 Base route: `/api/clients`
 
-| Method | Endpoint                       | Description             |
-| ------ | ------------------------------ | ----------------------- |
-| POST   | `/api/clients`                 | Register a client       |
-| GET    | `/api/clients`                 | Retrieve all clients    |
-| GET    | `/api/clients/{id}`            | Retrieve a client by ID |
-| PUT    | `/api/clients/{id}`            | Update a client         |
-| PATCH  | `/api/clients/{id}/deactivate` | Deactivate a client     |
+| Method | Endpoint                       | Description                                            |
+| ------ | ------------------------------ | ------------------------------------------------------ |
+| POST   | `/api/clients`                 | Register a client                                      |
+| GET    | `/api/clients`                 | Retrieve active clients (paginated: page, pageSize)    |
+| GET    | `/api/clients/{id}`            | Retrieve a client by ID                                |
+| PUT    | `/api/clients/{id}`            | Update a client                                        |
+| PATCH  | `/api/clients/{id}/deactivate` | Deactivate a client                                    |
 
 ### Vehicle Management
 
 Base route: `/api/vehicles`
 
-| Method | Endpoint                        | Description              |
-| ------ | ------------------------------- | ------------------------ |
-| POST   | `/api/vehicles`                 | Register a vehicle       |
-| GET    | `/api/vehicles`                 | Retrieve all vehicles    |
-| GET    | `/api/vehicles/{id}`            | Retrieve a vehicle by ID |
-| PUT    | `/api/vehicles/{id}`            | Update a vehicle         |
-| PATCH  | `/api/vehicles/{id}/deactivate` | Deactivate a vehicle     |
+| Method | Endpoint                        | Description                                          |
+| ------ | ------------------------------- | ---------------------------------------------------- |
+| POST   | `/api/vehicles`                 | Register a vehicle                                   |
+| GET    | `/api/vehicles`                 | Retrieve active vehicles (paginated: page, pageSize) |
+| GET    | `/api/vehicles/{id}`            | Retrieve a vehicle by ID                             |
+| PUT    | `/api/vehicles/{id}`            | Update a vehicle                                     |
+| PATCH  | `/api/vehicles/{id}/deactivate` | Deactivate a vehicle                                 |
 
 ### HTTP Response Status Codes
 

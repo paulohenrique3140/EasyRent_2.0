@@ -1,4 +1,4 @@
-﻿namespace EasyRent.Api.DTOs;
+﻿namespace EasyRent.Api.DTOs.ClientDTOs;
 
 public class ClientResponseDto
 {

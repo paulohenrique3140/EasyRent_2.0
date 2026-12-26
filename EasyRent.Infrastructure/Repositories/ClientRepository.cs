@@ -35,15 +35,22 @@ public class ClientRepository
         return id;
     }
 
-    public List<Client> GetAllClients()
+    public List<Client> GetAllClients(int page, int pageSize)
     {
         using SqlConnection connection = new SqlConnection(connectionString);
         connection.Open();
         List<Client> clients = new List<Client>();
+        int offset = (page -1) * pageSize;
 
         string query = @"SELECT Id, Name, Email, Phone, CPF, CNH, IsRideshareDriver, IsActive
-                         FROM Client WHERE IsActive = 1";
+                         FROM Client 
+                         WHERE IsActive = 1
+                         ORDER BY Id
+                         OFFSET @Offset ROWS
+                         FETCH NEXT @PageSize ROWS ONLY";
         using SqlCommand command = new SqlCommand(query, connection);
+        command.Parameters.AddWithValue("@Offset", offset);
+        command.Parameters.AddWithValue("@PageSize", pageSize);
         using SqlDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
@@ -131,6 +138,19 @@ public class ClientRepository
         using SqlCommand command = new SqlCommand(query, connection);
         command.Parameters.AddWithValue("@Id", id);
         return command.ExecuteNonQuery() > 0;
+    }
+
+    public int CountActiveClients()
+    {
+        using SqlConnection connection = new SqlConnection(connectionString);
+        connection.Open();
+
+        string query = @"SELECT COUNT(*) FROM Client WHERE IsActive = 1";
+
+        using SqlCommand command = new SqlCommand(query, connection);
+        int quantity = Convert.ToInt32(command.ExecuteScalar());
+        
+        return quantity;
     }
 }
 

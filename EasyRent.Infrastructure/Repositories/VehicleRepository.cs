@@ -2,8 +2,6 @@
 using EasyRent.Domain.Entities;
 using EasyRent.Domain.Enums;
 using Microsoft.Extensions.Configuration;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using System.Security.Cryptography;
 
 namespace EasyRent.Infrastructure.Repositories;
 
@@ -40,16 +38,23 @@ public class VehicleRepository
         return id;
     }
 
-    public List<Vehicle> GetAllVehicles()
+    public List<Vehicle> GetAllVehicles(int page, int pageSize)
     {
         using SqlConnection connection = new SqlConnection(connectionString);
         connection.Open();
         List<Vehicle> vehicles = new List<Vehicle>();
+        int offset = (page - 1) * pageSize;
 
         string query = @"SELECT Id, Model, Brand, CarBody, Color, CarYear, DailyRate, LicensePlate, IsAvailable, IsActive
-                        FROM Vehicle WHERE IsActive = 1";
+                        FROM Vehicle 
+                        WHERE IsActive = 1
+                        ORDER BY Id
+                        OFFSET @Offset ROWS
+                        FETCH NEXT @PageSize ROWS ONLY";
 
         using SqlCommand command = new SqlCommand(query, connection);
+        command.Parameters.AddWithValue("@Offset", offset);
+        command.Parameters.AddWithValue("@PageSize", pageSize);
         using SqlDataReader reader = command.ExecuteReader();
 
         while (reader.Read())
@@ -150,5 +155,18 @@ public class VehicleRepository
         using SqlCommand command = new SqlCommand(query, connection);
         command.Parameters.AddWithValue("@Id", id);
         return command.ExecuteNonQuery() > 0;
+    }
+
+    public int CountActiveVehicles()
+    {
+        using SqlConnection connection = new SqlConnection(connectionString);
+        connection.Open();
+
+        string query = @"SELECT COUNT(*) FROM Vehicle WHERE IsActive = 1";
+
+        using SqlCommand command = new SqlCommand(query, connection);
+        int quantity = Convert.ToInt32(command.ExecuteScalar());
+
+        return quantity;
     }
 }

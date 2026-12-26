@@ -1,6 +1,6 @@
 ﻿using EasyRent.Domain.Enums;
 
-namespace EasyRent.Api.DTOs;
+namespace EasyRent.Api.DTOs.VehicleDTOs;
 
 public class VehicleResponseDto
 {
