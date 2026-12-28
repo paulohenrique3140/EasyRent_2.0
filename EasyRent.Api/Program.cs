@@ -25,6 +25,8 @@ builder.Services.AddScoped<ClientRepository>();
 
 builder.Services.AddScoped<VehicleRepository>();
 
+builder.Services.AddScoped<RentalRepository>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -74,4 +74,12 @@ public class Rental
 
         return locator;
     }
+
+    public void SetId(int id)
+    {
+        if (Id != 0)
+            throw new InvalidOperationException("Rental ID has already been assigned.");
+
+        Id = id;
+    }
 }
