@@ -1,4 +1,5 @@
 ﻿using EasyRent.Domain.Enums;
+using System.Security.Cryptography;
 namespace EasyRent.Domain.Entities;
 
 public class Rental
@@ -58,5 +59,19 @@ public class Rental
     public decimal CalculateTotalAmount(DateTime returnAt)
     {
         return CalculateRentalDays(PickupAt, returnAt) * (DailyRate + InsuranceDailyRate);
+    }
+
+    public static string GenerateLocator()
+    {
+        const string allowed = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        string locator = "ER";
+
+        for (int i = 1; i <= 6; i++)
+        {
+            int position = RandomNumberGenerator.GetInt32(allowed.Length);
+            locator += allowed[position];
+        }
+
+        return locator;
     }
 }
