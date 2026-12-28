@@ -161,12 +161,13 @@ public class VehiclesController : ControllerBase
             return BadRequest("The pickup date cannot be in the past.");
         }
 
+        int rentalDays = Rental.CalculateRentalDays(pickupAt, returnAt);
         List<Vehicle> vehicles = _vehicleRepository.GetAvailableVehicles(pickupAt, returnAt);
-        List<VehicleResponseDto> responses = new List<VehicleResponseDto>();
+        List<AvailableVehicleResponseDto> responses = new List<AvailableVehicleResponseDto>();
         
         foreach (Vehicle v in vehicles)
         {
-            VehicleResponseDto vehicleDto = new VehicleResponseDto
+            AvailableVehicleResponseDto availableVehicleDto = new AvailableVehicleResponseDto
             {
                 Id = v.Id,
                 Model = v.Model,
@@ -176,10 +177,10 @@ public class VehiclesController : ControllerBase
                 CarYear = v.CarYear,
                 DailyRate = v.DailyRate,
                 LicensePlate = v.LicensePlate,
-                IsAvailable = v.IsAvailable,
-                IsActive = v.IsActive
+                RentalDays = rentalDays,
+                EstimatedAmount = rentalDays * v.DailyRate
             };
-            responses.Add(vehicleDto);
+            responses.Add(availableVehicleDto);
         }
 
         return Ok(responses);

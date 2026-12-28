@@ -29,12 +29,12 @@ public class Rental
         TotalAmount = CalculateTotalAmount(expectedReturnAt);
     }
 
-    public int CalculateRentalDays(DateTime returnAt)
+    public static int CalculateRentalDays(DateTime pickupAt, DateTime returnAt)
     {
-        if (returnAt <= PickupAt)
+        if (returnAt <= pickupAt)
             throw new ArgumentException("Return date must be after pickup date.");
 
-        TimeSpan duration = returnAt - PickupAt;
+        TimeSpan duration = returnAt - pickupAt;
         return (int)Math.Ceiling(duration.TotalDays);
     }
 
@@ -57,6 +57,6 @@ public class Rental
 
     public decimal CalculateTotalAmount(DateTime returnAt)
     {
-        return CalculateRentalDays(returnAt) * (DailyRate + InsuranceDailyRate);
+        return CalculateRentalDays(PickupAt, returnAt) * (DailyRate + InsuranceDailyRate);
     }
 }
