@@ -2,7 +2,6 @@
 using EasyRent.Domain.Entities;
 using EasyRent.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 
