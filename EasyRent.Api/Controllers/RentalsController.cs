@@ -46,6 +46,16 @@ public class RentalsController : ControllerBase
             return NotFound("Vehicle not found.");
         }
 
+        if (!vehicle.IsAvailable)
+        {
+            return Conflict("Vehicle is not available for rental");
+        }
+
+        if (_rentalRepository.HasConflict(vehicle.Id, dto.PickupAt, dto.ExpectedReturnAt))
+        {
+            return Conflict("Vehicle is not available for this period.");
+        }
+
         Rental rental = new Rental(
             client,
             vehicle,

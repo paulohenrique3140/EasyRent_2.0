@@ -39,4 +39,25 @@ public class RentalRepository
         rental.SetId(id);
         return id;
     }
+
+    public bool HasConflict(int vehicleId, DateTime pickupAt, DateTime returnAt)
+    {
+        string query = @"
+            SELECT COUNT(*) 
+            FROM Rental
+            WHERE VehicleId = @VehicleId
+            AND @PickupAt < DATEADD(HOUR, 2, ExpectedReturnAt)
+            AND @ReturnAt > DATEADD(HOUR, -2, PickupAt)
+            AND Status IN (1, 2)";
+
+        using SqlConnection connection = new SqlConnection(connectionString);
+        connection.Open();
+        using SqlCommand command = new SqlCommand(query, connection);
+        command.Parameters.AddWithValue("@VehicleId", vehicleId);
+        command.Parameters.AddWithValue("@PickupAt", pickupAt);
+        command.Parameters.AddWithValue("@ReturnAt", returnAt);
+
+        int conflicts = (int)command.ExecuteScalar();
+        return conflicts > 0;
+    }
 }
